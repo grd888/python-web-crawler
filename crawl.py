@@ -40,3 +40,18 @@ def get_urls_from_html(html, base_url) -> list[str]:
         else:
             urls.append(urljoin(base_url,url))
     return urls
+
+
+def get_images_from_html(html, base_url):
+    soup = _make_soup(html)
+    img_tags = soup.find_all("img")
+    img_urls = []
+    for img_tag in img_tags:
+        img_url = img_tag.get("src")
+        if img_url is None:
+            continue
+        if img_url.startswith("http"):
+            img_urls.append(img_url)
+        else:
+            img_urls.append(urljoin(base_url, img_url))
+    return img_urls

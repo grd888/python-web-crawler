@@ -4,6 +4,7 @@ from crawl import (
     get_heading_from_html,
     get_first_paragraph_from_html,
     get_urls_from_html,
+    get_images_from_html
 )
 
 class TestCrawl(unittest.TestCase):
@@ -107,6 +108,35 @@ class TestCrawl(unittest.TestCase):
         for (input_url, input_body, expected) in cases:
             with self.subTest(input_url=input_url, input_body=input_body):
                 actual = get_urls_from_html(input_body, input_url)
+                self.assertEqual(actual, expected)
+
+    def test_get_images_from_html(self):
+        cases = [
+            ("https://crawler-test.com",
+             '<html><body><img src="/logo.png" alt="Logo"></body></html>',
+             ["https://crawler-test.com/logo.png"]),
+            ("https://crawler-test.com",
+             '<html><body><img src="https://images.crawler-test.com/hero.jpg" alt="Hero"></body></html>',
+             ["https://images.crawler-test.com/hero.jpg"]),
+            ("https://crawler-test.com",
+             '<html><body><img src="assets/thumb.png" alt="Thumb"></body></html>',
+             ["https://crawler-test.com/assets/thumb.png"]),
+            ("https://crawler-test.com/blog/",
+             '<html><body><img src="../static/banner.png" alt="Banner"></body></html>',
+             ["https://crawler-test.com/static/banner.png"]),
+            ("https://crawler-test.com",
+             '<html><body><img src="//cdn.crawler-test.com/img/icon.svg" alt="Icon"></body></html>',
+             ["https://cdn.crawler-test.com/img/icon.svg"]),
+            ("https://crawler-test.com",
+             '<html><body><img src="/a.png"><img src="/b.png"><img src="https://example.com/c.png"></body></html>',
+             ["https://crawler-test.com/a.png", "https://crawler-test.com/b.png", "https://example.com/c.png"]),
+            ("https://crawler-test.com",
+             "<html><body><p>No images here</p></body></html>",
+             []),
+        ]
+        for (input_url, input_body, expected) in cases:
+            with self.subTest(input_url=input_url, input_body=input_body):
+                actual = get_images_from_html(input_body, input_url)
                 self.assertEqual(actual, expected)
 
 if __name__ == "__main__":
