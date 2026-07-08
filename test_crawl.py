@@ -1,5 +1,10 @@
 import unittest
-from crawl import normalize_url, get_heading_from_html, get_first_paragraph_from_html
+from crawl import (
+    normalize_url,
+    get_heading_from_html,
+    get_first_paragraph_from_html,
+    get_urls_from_html,
+)
 
 class TestCrawl(unittest.TestCase):
     def test_normalize_url(self):
@@ -69,6 +74,39 @@ class TestCrawl(unittest.TestCase):
         for input_body, expected in cases:
             with self.subTest(input_body=input_body):
                 actual = get_first_paragraph_from_html(input_body)
+                self.assertEqual(actual, expected)
+
+
+    def test_get_urls_from_html(self):
+        cases = [
+            ("https://crawler-test.com",
+             '<html><body><a href="https://crawler-test.com"><span>Boot.dev</span></a></body></html>',
+             ["https://crawler-test.com"]),
+            ("https://crawler-test.com",
+             '<html><body><a href="https://crawler-test.com/a"><span>Boot.dev</span></a></body></html>',
+             ["https://crawler-test.com/a"]),
+            ("https://crawler-test.com",
+             '<html><body><a href="/a"><span>Boot.dev</span></a></body></html>',
+             ["https://crawler-test.com/a"]),
+            ("https://crawler-test.com",
+             '<html><body><a href="/a">A</a><a href="/b">B</a><a href="https://example.com/c">C</a></body></html>',
+             ["https://crawler-test.com/a", "https://crawler-test.com/b", "https://example.com/c"]),
+            ("https://crawler-test.com/blog/",
+             '<html><body><a href="post-1">Post 1</a><a href="../about">About</a></body></html>',
+             ["https://crawler-test.com/blog/post-1", "https://crawler-test.com/about"]),
+            ("https://crawler-test.com",
+             '<html><body><a href="/search?q=python#results">Search</a></body></html>',
+             ["https://crawler-test.com/search?q=python#results"]),
+            ("https://crawler-test.com",
+             '<html><body><a href="//cdn.crawler-test.com/assets/app.css">CSS</a></body></html>',
+             ["https://cdn.crawler-test.com/assets/app.css"]),
+            ("https://crawler-test.com",
+             "<html><body><p>No links here</p></body></html>",
+             []),
+        ]
+        for (input_url, input_body, expected) in cases:
+            with self.subTest(input_url=input_url, input_body=input_body):
+                actual = get_urls_from_html(input_body, input_url)
                 self.assertEqual(actual, expected)
 
 if __name__ == "__main__":
