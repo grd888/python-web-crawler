@@ -67,7 +67,6 @@ def extract_page_data(html: str, page_url: str):
         image_urls=get_images_from_html(html, page_url)
     )
 
-
 class PageData(TypedDict):
     url: str
     heading: str

@@ -1,7 +1,9 @@
 import sys
+from utils import get_html
 
 
 def main():
+    base_url = ""
     if len(sys.argv) < 2:
         print("no website provided")
         sys.exit(1)
@@ -9,7 +11,12 @@ def main():
         print("too many arguments provided")
         sys.exit(1)
     else:
-        print("starting crawl of:", sys.argv[1])
+        base_url = sys.argv[1]
+        print("starting crawl of:", base_url)
+
+    page = get_html(base_url)
+    print(page)
+
 
 
 if __name__ == "__main__":
