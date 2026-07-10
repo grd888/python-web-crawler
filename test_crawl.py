@@ -1,10 +1,12 @@
 import unittest
 from crawl import (
+    PageData,
     normalize_url,
     get_heading_from_html,
     get_first_paragraph_from_html,
     get_urls_from_html,
-    get_images_from_html
+    get_images_from_html,
+    extract_page_data
 )
 
 class TestCrawl(unittest.TestCase):
@@ -139,5 +141,79 @@ class TestCrawl(unittest.TestCase):
                 actual = get_images_from_html(input_body, input_url)
                 self.assertEqual(actual, expected)
 
+
+    def test_extract_page_data_basic(self):
+        cases = [
+            (
+                "https://crawler-test.com",
+                '''<html><body>
+                    <h1>Test Title</h1>
+                    <p>This is the first paragraph.</p>
+                    <a href="/link1">Link 1</a>
+                    <img src="/image1.jpg" alt="Image 1">
+                </body></html>
+                ''',
+                PageData(
+                    url="https://crawler-test.com",
+                    heading="Test Title",
+                    first_paragraph="This is the first paragraph.",
+                    outgoing_links=["https://crawler-test.com/link1"],
+                    image_urls=["https://crawler-test.com/image1.jpg"]
+                ),
+            ),
+            (
+                "https://crawler-test.com/blog/",
+                '''<html><body>
+                    <h2>Fallback Heading</h2>
+                    <p>Outside paragraph.</p>
+                    <main>
+                        <p>Main paragraph wins.</p>
+                    </main>
+                    <a href="post-1">Post 1</a>
+                    <a href="../about">About</a>
+                    <img src="../static/banner.png" alt="Banner">
+                </body></html>
+                ''',
+                PageData(
+                    url="https://crawler-test.com/blog/",
+                    heading="Fallback Heading",
+                    first_paragraph="Main paragraph wins.",
+                    outgoing_links=[
+                        "https://crawler-test.com/blog/post-1",
+                        "https://crawler-test.com/about",
+                    ],
+                    image_urls=["https://crawler-test.com/static/banner.png"]
+                ),
+            ),
+            (
+                "https://crawler-test.com",
+                '''<html><body>
+                    <p>No heading here.</p>
+                    <a href="https://example.com/a">External</a>
+                    <a href="//cdn.crawler-test.com/assets/app.css">CDN</a>
+                    <img src="https://images.crawler-test.com/hero.jpg" alt="Hero">
+                    <img src="/thumb.png" alt="Thumb">
+                </body></html>
+                ''',
+                PageData(
+                    url="https://crawler-test.com",
+                    heading="",
+                    first_paragraph="No heading here.",
+                    outgoing_links=[
+                        "https://example.com/a",
+                        "https://cdn.crawler-test.com/assets/app.css",
+                    ],
+                    image_urls=[
+                        "https://images.crawler-test.com/hero.jpg",
+                        "https://crawler-test.com/thumb.png",
+                    ]
+                ),
+            ),
+        ]
+
+        for input_url, input_body, expected in cases:
+            with self.subTest(input_url=input_url, heading=expected["heading"]):
+                actual = extract_page_data(input_body, input_url)
+                self.assertEqual(actual, expected)
 if __name__ == "__main__":
     unittest.main()
