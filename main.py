@@ -1,5 +1,5 @@
 import sys
-from utils import get_html
+from crawl import crawl_page
 
 
 def main():
@@ -14,10 +14,9 @@ def main():
         base_url = sys.argv[1]
         print("starting crawl of:", base_url)
 
-    page = get_html(base_url)
-    print(page)
-
-
+    page = crawl_page(base_url)
+    print("++++++++++++++++++++++++++")
+    print(f"Number of pages found: {len(page.keys())}")
 
 if __name__ == "__main__":
     main()

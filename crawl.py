@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 from urllib.parse import urlparse, urljoin
 from typing import TypedDict
 from bs4 import BeautifulSoup, Tag
+from utils import get_html
 
 def _make_soup(html: str) -> BeautifulSoup:
     return BeautifulSoup(html, 'html.parser')
@@ -66,6 +69,39 @@ def extract_page_data(html: str, page_url: str):
         outgoing_links=get_urls_from_html(html, page_url),
         image_urls=get_images_from_html(html, page_url)
     )
+
+
+def crawl_page(
+    base_url: str,
+    current_url: str | None = None,
+    page_data: dict[str, PageData] | None = None,
+) -> dict[str, PageData]:
+    if current_url is None:
+        current_url = base_url
+    if page_data is None:
+        page_data = {}
+
+    parsed_base = urlparse(base_url)
+    parsed_current = urlparse(current_url)
+    if parsed_base.netloc != parsed_current.netloc:
+        return page_data
+    normalized_current = normalize_url(current_url)
+    if normalized_current in page_data:
+        return page_data
+
+    try:
+        html = get_html(current_url)
+        print(f"Got html from {current_url}")
+    except ValueError:
+        return page_data
+
+    page_data[normalized_current] = extract_page_data(html, current_url)
+
+    for next_url in page_data[normalized_current]["outgoing_links"]:
+        crawl_page(base_url, next_url, page_data)
+
+    return page_data
+
 
 class PageData(TypedDict):
     url: str
