@@ -1,8 +1,8 @@
 import sys
-from crawl import crawl_page
+import asyncio
+from async_crawler import AsyncCrawler
 
-
-def main():
+async def main_async():
     base_url = ""
     if len(sys.argv) < 2:
         print("no website provided")
@@ -14,9 +14,10 @@ def main():
         base_url = sys.argv[1]
         print("starting crawl of:", base_url)
 
-    page = crawl_page(base_url)
-    print("++++++++++++++++++++++++++")
-    print(f"Number of pages found: {len(page.keys())}")
+    async with AsyncCrawler(base_url, base_url, max_concurrency=10) as crawler:
+        page = await crawler.crawl_page(base_url, base_url)
+        print("++++++++++++++++++++++++++")
+        print(f"Number of pages found: {len(page.keys())}")
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main_async())
