@@ -209,6 +209,21 @@ class TestCrawl(unittest.TestCase):
                     ]
                 ),
             ),
+            (
+                "https://crawler-test.com/empty",
+                '''<html><body>
+                    <h1>No Paragraphs</h1>
+                    <a href="/">Home</a>
+                </body></html>
+                ''',
+                PageData(
+                    url="https://crawler-test.com/empty",
+                    heading="No Paragraphs",
+                    first_paragraph="",
+                    outgoing_links=["https://crawler-test.com/"],
+                    image_urls=[]
+                ),
+            ),
         ]
 
         for input_url, input_body, expected in cases:

@@ -47,6 +47,38 @@ class TestAsyncCrawlPage(unittest.IsolatedAsyncioTestCase):
             ],
         )
 
+    async def test_crawl_page_hard_stops_at_max_pages(self):
+        crawler = FakeAsyncCrawler(
+            {
+                "https://crawler-test.com": """
+                    <html><body>
+                        <p>Home</p>
+                        <a href="/about">About</a>
+                        <a href="/contact">Contact</a>
+                    </body></html>
+                """,
+                "https://crawler-test.com/about": """
+                    <html><body>
+                        <p>About</p>
+                    </body></html>
+                """,
+                "https://crawler-test.com/contact": """
+                    <html><body>
+                        <p>Contact</p>
+                    </body></html>
+                """,
+            }
+        )
+        crawler.max_pages = 2
+
+        page_data = await crawler.crawl_page(
+            "https://crawler-test.com",
+            "https://crawler-test.com",
+        )
+
+        self.assertEqual(len(page_data), 2)
+        self.assertTrue(crawler.should_stop)
+
 
 if __name__ == "__main__":
     unittest.main()

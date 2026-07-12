@@ -30,6 +30,8 @@ def get_first_paragraph_from_html(html: str) -> str:
     for p_tag in p_tags:
         if p_tag.parent.name == "main":
             return p_tag.get_text(strip=True)
+    if not p_tags:
+        return ""
     return p_tags[0].get_text(strip=True)
 
 
