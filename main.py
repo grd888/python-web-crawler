@@ -1,6 +1,8 @@
 import sys
 import asyncio
 from async_crawler import AsyncCrawler
+from json_report import write_json_report
+
 
 async def main_async():
     base_url = ""
@@ -36,9 +38,9 @@ async def main_async():
         print("starting crawl of:", base_url)
 
     async with AsyncCrawler(base_url, base_url, max_concurrency, max_pages) as crawler:
-        page = await crawler.crawl()
+        page_data = await crawler.crawl()
         print("++++++++++++++++++++++++++")
-        print(f"Number of pages found: {len(page.keys())}")
-
+        print(f"Number of pages found: {len(page_data.keys())}")
+        write_json_report(page_data)
 if __name__ == "__main__":
     asyncio.run(main_async())
